@@ -13,6 +13,11 @@ exports.handler = async (event) => {
   if (!/^[A-Za-z0-9_-]{20,80}$/.test(id) || typeof b.password !== "string" || b.password.length > 200) {
     return json(400, { error: "bad_request" });
   }
+  // Mot de passe de TEST : actif seulement si NUPTIA_DEV_PASSWORD est défini (jamais sur Netlify).
+  const dev = process.env.NUPTIA_DEV_PASSWORD;
+  if (dev && b.password === dev) {
+    return json(200, { token: sign({ sid: id, gid, exp: Date.now() + 12 * 3600 * 1000 }), id, gid });
+  }
   const client = clients().find((c) => c.sheetId === id);
   const ok = checkPassword(b.password, client ? client.hash : DUMMY) && !!client; // même durée, client connu ou non
   if (!ok) { await sleep(400); return json(401, { error: "auth" }); }

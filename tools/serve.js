@@ -4,6 +4,7 @@
 const http = require("http"), fs = require("fs"), path = require("path"), crypto = require("crypto");
 const root = path.join(__dirname, "..", "public");
 process.env.NUPTIA_CLIENTS_FILE = process.env.NUPTIA_CLIENTS_FILE || path.join(__dirname, "clients.demo.json");
+process.env.NUPTIA_DEV_PASSWORD = process.env.NUPTIA_DEV_PASSWORD || "#NuptiaClient26"; // essai local : ce mot de passe ouvre N'IMPORTE QUEL Sheets partagé
 process.env.NUPTIA_SECRET = process.env.NUPTIA_SECRET || crypto.randomBytes(24).toString("hex");
 const fnDir = path.join(__dirname, "..", "netlify", "functions");
 const types = { ".html": "text/html; charset=utf-8", ".css": "text/css", ".js": "text/javascript", ".json": "application/json", ".svg": "image/svg+xml", ".png": "image/png" };

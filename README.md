@@ -31,7 +31,7 @@ Le mot de passe est vérifié **côté serveur**. Sans jeton valide, le serveur 
 node tools/serve.js
 ```
 
-Puis http://localhost:5173. Compte de démonstration (fichier `tools/clients.demo.json`, jamais mis en ligne) : le lien du Sheets d'exemple et le mot de passe `nuptia-demo`.
+Puis http://localhost:5173. Compte de démonstration (fichier `tools/clients.demo.json`, jamais mis en ligne) : le lien du Sheets d'exemple et le mot de passe `#NuptiaClient26`.
 
 ## Mise en ligne (Netlify)
 
