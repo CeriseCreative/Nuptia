@@ -2,7 +2,7 @@
 
 Espace de gestion des invités pour les mariages. Un seul site pour tous les clients.
 
-Le client ouvre le site, colle le lien de **son** Google Sheets (celui du formulaire de réponses) et entre son mot de passe. Il accède à :
+Le client ouvre le site et entre son **identifiant** (court) et son **mot de passe**. Le serveur en déduit son Google Sheets (celui du formulaire de réponses) et lit les réponses. Il accède à :
 
 - **Aperçu** : réponses, personnes inscrites, détail par événement
 - **Invités** : liste, recherche, filtre par événement, message WhatsApp personnalisé (bouton « Envoyer » qui ouvre WhatsApp Web), lien d'image ou de QR code à ajouter au message
@@ -31,7 +31,7 @@ Le mot de passe est vérifié **côté serveur**. Sans jeton valide, le serveur 
 node tools/serve.js
 ```
 
-Puis http://localhost:5173. Compte de démonstration (fichier `tools/clients.demo.json`, jamais mis en ligne) : le lien du Sheets d'exemple et le mot de passe `#NuptiaClient26`.
+Puis http://localhost:5173. Compte de démonstration (fichier `tools/clients.demo.json`, jamais mis en ligne) : identifiant `demo`, mot de passe `#NuptiaClient26`.
 
 ## Mise en ligne (Netlify)
 
@@ -57,19 +57,20 @@ Les fonctions serveur demandent d'envoyer le site avec l'outil Netlify (le simpl
 ## Ajouter un client
 
 1. Le client partage son Sheets avec « Tous les utilisateurs disposant du lien », en **lecteur**.
-2. Choisir un mot de passe et fabriquer son empreinte : `node tools/hash.js "mot-de-passe"`
+2. Choisir un identifiant court (ex. `awa-paul`) et un mot de passe, puis fabriquer l'empreinte du mot de passe : `node tools/hash.js "mot-de-passe"`
 3. Ajouter une entrée dans `netlify/functions/clients.json` :
    ```json
    {
      "name": "Awa et Paul (pour toi seulement, jamais affiché)",
+     "username": "awa-paul",
      "sheetId": "(la partie du lien après /d/)",
      "hash": "(le résultat de hash.js)",
      "expires": "2027-08-20"
    }
    ```
-   `expires` = la date de fin d'accès (un mois après l'événement).
-4. Renvoyer le site : `npx netlify-cli deploy --prod`
-5. Envoyer au client le lien du site et son mot de passe.
+   `expires` = la date de fin d'accès (un mois après l'événement). Option : `"gid": "123"` si les réponses sont dans un autre onglet que le premier.
+4. Envoyer le site (`git push`, Netlify redéploie).
+5. Envoyer au client : le lien du site, son identifiant et son mot de passe.
 
 Pour supprimer l'espace d'un client : retirer son entrée de `clients.json` et renvoyer le site. Demande-lui aussi de retirer le partage de son Sheets.
 

@@ -46,11 +46,13 @@
   function build(table) {
     var cols = table.cols.map(function (c) { return norm(c.label); });
     function find(re, fb) { for (var i = 0; i < cols.length; i++) if (re.test(cols[i])) return i; return fb; }
-    var iT = find(/timestamp|horodat|^date/, 0), iN = find(/(^|\s)nom(\s|$)|^name/, 1), iE = find(/confirm|presence|evenement/, 2), iM = find(/(^|\s)mot(\s|$)|message|commentaire/, 3), iP = find(/whatsapp|telephone|(^|\s)tel(\s|$)|numero|phone/, 4);
+    var iT = find(/timestamp|horodat|^date/, 0), iN = find(/(^|\s)nom(\s|$)|^name/, 1), iE = find(/confirm|present|evenement/, 2), iM = find(/(^|\s)mot(\s|$)|message|commentaire/, 3), iP = find(/whatsapp|telephone|(^|\s)tel(\s|$)|numero|phone/, 4);
+    var iNb = find(/nombre.*personne|^personnes?$/, -1);
     function cell(r, i) { var c = r.c && r.c[i]; return c ? (c.f != null && typeof c.v === 'number' ? c.f : c.v) : null; }
     var all = table.rows.map(function (r) {
-      var name = String(cell(r, iN) || '').trim(), msg = String(cell(r, iM) || ''), n = 1, mm = msg.match(/Nombre de personnes\s*:\s*(\d+)/i);
+      var name = String(cell(r, iN) || '').trim(), msg = String(cell(r, iM) || ''), n = 1, mm = msg.match(/Nombre de personnes\s*:\s*(\d+)/i), nb = iNb > -1 ? parseInt(cell(r, iNb), 10) : NaN;
       if (mm) { n = +mm[1]; msg = msg.replace(/\s*Nombre de personnes\s*:\s*\d+\s*$/i, ''); }
+      if (nb > 0) n = nb;
       var ev = String(cell(r, iE) || '').split(',').map(function (s) { return s.trim(); }).filter(Boolean);
       var tel = cell(r, iP);
       return { name: name, ev: ev, n: n, msg: msg.trim(), tel: tel == null ? '' : String(tel).trim(), d: toDate(cell(r, iT)) };
@@ -207,7 +209,7 @@
   }
   function startTimer() { clearInterval(S.timer); if (CFG.refreshSeconds > 0) S.timer = setInterval(function () { if (!document.hidden && S.client && !S.busy) load(false); }, CFG.refreshSeconds * 1000); }
   function enter(info) {
-    S.client = { name: info.name }; S.id = info.id; S.gid = info.gid || ''; S.token = info.token; loadSettings();
+    S.client = { name: info.name }; S.id = info.username; S.token = info.token; loadSettings();
     try { sessionStorage.setItem('nuptia-session', JSON.stringify(info)); } catch (e) { }
     return load(true).then(function () { render(); startTimer(); }, function (e) {
       S.client = null; S.token = ''; try { sessionStorage.removeItem('nuptia-session'); } catch (x) { }
@@ -216,16 +218,16 @@
   }
   function logout(msg) { clearInterval(S.timer); S.client = null; S.rows = []; S.token = ''; try { sessionStorage.removeItem('nuptia-session'); } catch (e) { } gate(typeof msg === 'string' ? msg : ''); }
   function gate(msg) {
-    root.innerHTML = '<div class="gate"><form class="gate-card" id="gform" novalidate><div class="brand">Nuptia</div><h1>Votre espace mariés</h1><p class="hint">Collez le lien de votre Google Sheets et entrez le mot de passe que nous vous avons donné.</p><div class="field"><label for="glink">Lien du Google Sheets</label><input id="glink" type="url" inputmode="url" placeholder="https://docs.google.com/spreadsheets/d/…" autocomplete="off" required></div><div class="field"><label for="gpwd">Mot de passe</label><input id="gpwd" type="password" autocomplete="current-password" required></div><p class="err" id="gerr" role="alert">' + esc(msg || '') + '</p><button class="btn pri" type="submit" id="gbtn" style="min-height:48px">Ouvrir mon espace</button></form></div>';
+    root.innerHTML = '<div class="gate"><form class="gate-card" id="gform" novalidate><div class="brand">Nuptia</div><h1>Votre espace mariés</h1><p class="hint">Entrez l’identifiant et le mot de passe que nous vous avons donnés.</p><div class="field"><label for="guser">Identifiant</label><input id="guser" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" required></div><div class="field"><label for="gpwd">Mot de passe</label><input id="gpwd" type="password" autocomplete="current-password" required></div><p class="err" id="gerr" role="alert">' + esc(msg || '') + '</p><button class="btn pri" type="submit" id="gbtn" style="min-height:48px">Ouvrir mon espace</button></form></div>';
     document.getElementById('gform').addEventListener('submit', function (ev) {
       ev.preventDefault();
-      var l = parseLink(document.getElementById('glink').value), pw = document.getElementById('gpwd').value, err = document.getElementById('gerr'), btn = document.getElementById('gbtn');
-      if (!l.id) { err.textContent = 'Ce lien ne ressemble pas à un lien Google Sheets.'; return; }
+      var user = document.getElementById('guser').value.trim(), pw = document.getElementById('gpwd').value, err = document.getElementById('gerr'), btn = document.getElementById('gbtn');
+      if (!user) { err.textContent = 'Entrez votre identifiant.'; return; }
       if (!pw) { err.textContent = 'Entrez votre mot de passe.'; return; }
       btn.disabled = true; btn.textContent = 'Connexion…'; err.textContent = '';
-      api('login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: l.id, gid: l.gid, password: pw }) }).then(enter).catch(function (e) {
+      api('login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username: user, password: pw }) }).then(enter).catch(function (e) {
         btn.disabled = false; btn.textContent = 'Ouvrir mon espace';
-        err.textContent = e && e.code === 'auth' ? 'Lien ou mot de passe incorrect.' : e && e.code === 'expired' ? 'Votre accès est terminé. Contactez Nuptia.' : errText(e);
+        err.textContent = e && e.code === 'auth' ? 'Identifiant ou mot de passe incorrect.' : e && e.code === 'expired' ? 'Votre accès est terminé. Contactez Nuptia.' : errText(e);
       });
     });
   }

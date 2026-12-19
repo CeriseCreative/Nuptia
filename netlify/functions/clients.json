@@ -1,1 +1,18 @@
-[]
+[
+  {
+    "name": "Gueswendé et Possibo",
+    "username": "gueswende",
+    "sheetId": "1S9kybLt1R_34KlULymHA-XCnmMpdNhdGKX5b6ixCkVk",
+    "gid": "1499085804",
+    "hash": "9f3320832a6b2c5e1b3dc66c52253e47:106f2a27ed2ec341e562bc57143ee9fef84aedc17b18663596d3a598994eb410",
+    "expires": "2027-03-31"
+  },
+  {
+    "name": "Abel et Gilon",
+    "username": "abel",
+    "sheetId": "18tLiF0FgyAOw2tWBHYo4V1nzqXxvpDu-LJfujXI92Hw",
+    "gid": "1091818075",
+    "hash": "a1c07d420dc00993c7d41669d81714bb:9e9758f02903b403534e27aa5831f00d2f9e880cd11625f6664d0663e00d741f",
+    "expires": "2027-03-31"
+  }
+]

@@ -1,10 +1,12 @@
 // Essayer Nuptia en local : node tools/serve.js  puis http://localhost:5173
 // Reproduit le site (dossier public) ET les fonctions serveur de Netlify.
-// Compte de démonstration : tools/clients.demo.json (mot de passe : nuptia-demo)
+// Compte de démonstration : tools/clients.demo.json (identifiant : demo, mot de passe : #NuptiaClient26)
 const http = require("http"), fs = require("fs"), path = require("path"), crypto = require("crypto");
 const root = path.join(__dirname, "..", "public");
-process.env.NUPTIA_CLIENTS_FILE = process.env.NUPTIA_CLIENTS_FILE || path.join(__dirname, "clients.demo.json");
-process.env.NUPTIA_DEV_PASSWORD = process.env.NUPTIA_DEV_PASSWORD || "#NuptiaClient26"; // essai local : ce mot de passe ouvre N'IMPORTE QUEL Sheets partagé
+if (!process.env.NUPTIA_CLIENTS) {
+  const read = (f) => { try { return JSON.parse(fs.readFileSync(f, "utf8")); } catch (e) { return []; } };
+  process.env.NUPTIA_CLIENTS = JSON.stringify([...read(path.join(__dirname, "..", "netlify", "functions", "clients.json")), ...read(path.join(__dirname, "clients.demo.json"))]);
+}
 process.env.NUPTIA_SECRET = process.env.NUPTIA_SECRET || crypto.randomBytes(24).toString("hex");
 const fnDir = path.join(__dirname, "..", "netlify", "functions");
 const types = { ".html": "text/html; charset=utf-8", ".css": "text/css", ".js": "text/javascript", ".json": "application/json", ".svg": "image/svg+xml", ".png": "image/png" };
